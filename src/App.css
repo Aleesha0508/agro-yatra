@@ -87,11 +87,15 @@
   color: #c0392b;
   font-size: 0.85rem;
   margin: 0;
+  text-align: left;
+  align-self: flex-start;
 }
 
 .form-group label {
   text-align: left;
+  align-self: flex-start;
 }
+
 
 .password-input {
   display: flex;

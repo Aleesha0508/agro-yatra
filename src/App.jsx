@@ -152,7 +152,7 @@ function App() {
         }}
           
           />
-        {errors.name && <p style={{ color: 'red' }}>{errors.name}</p>}
+        {errors.name && <p className="error-message">{errors.name}</p>}
         </div>
 
 
@@ -164,7 +164,7 @@ function App() {
             setEmail(e.target.value);
             setErrors(prev=> ({ ...prev, email: '' }));
           }} />
-          {errors.email && <p style={{ color: 'red' }}>{errors.email}</p>}
+          {errors.email && <p className="error-message">{errors.email}</p>}
           </div>
 
         <div className="form-group">
@@ -182,7 +182,7 @@ function App() {
           
           <button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide' : 'Show'}</button>
           </div>
-        {errors.password && <p style={{ color: 'red' }}>{errors.password}</p>}
+        {errors.password && <p className="error-message">{errors.password}</p>}
         {passwordStrength && <p style={{ color: passwordStrength === 'Strong' ? 'green' : passwordStrength === 'Medium' ? 'orange' : 'red' }}>{passwordStrength}</p>}
         </div>
 
@@ -208,7 +208,7 @@ function App() {
     onClick={() => setShowConfirmPassword(!showConfirmPassword)}>{showConfirmPassword ? 'Hide' : 'Show'}
     </button>
     </div>
-    {errors.confirmPassword && <p style={{ color: 'red' }}>{errors.confirmPassword}</p>}
+    {errors.confirmPassword && <p className="error-message">{errors.confirmPassword}</p>}
     </div>
     
     <div className="form-group">
