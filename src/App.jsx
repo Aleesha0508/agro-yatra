@@ -1,12 +1,11 @@
 
 import './App.css'
 import { useState } from 'react'
+import Home from './Home'
 
 function App() {
   const [name, setName] = useState('')
-  const [greeting, setGreeting] = useState('')
   const [email, setEmail] = useState('')
-  const [details, setDetails] = useState(null)
   const [errors, setErrors] = useState({})
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const [password, setPassword] = useState('')
@@ -18,22 +17,8 @@ function App() {
   const [address, setAddress] = useState('')
   const [accountType, setAccountType] = useState('')
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSignedUp, setIsSignedUp] = useState(false);
 
-  function handleGreeting() {
-    setGreeting(`Hello, ${name}!`);
-    console.log("Hello, " + name + "!");
-    
-    
-  }
-
-  function showDetails() {
-    setDetails({ name, email, phone, address, accountType });
-    console.log("Name: " + name);
-    console.log("Email: " + email);
-    console.log("Phone: " + phone);
-    console.log("Address: " + address);
-    console.log("Account Type: " + accountType);
-  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -57,9 +42,19 @@ function App() {
     if (password.trim() === '') {
       newErrors.password = "Password is required";
     }
-    else if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password) || password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.";}
-   
+    else {
+  const passwordRules = validatePassword(password);
+  const isPasswordValid = Object.values(passwordRules).every(Boolean);
+
+  if (!isPasswordValid) {
+    newErrors.password = "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.";
+  }
+
+  if (name.trim() && password.toLowerCase().includes(name.trim().toLowerCase())) {
+    newErrors.password = "Password cannot contain your name.";
+  }
+}
+
       //confirm password validation
     if (confirmPassword.trim() === '') {
       newErrors.confirmPassword = "Please confirm your password";
@@ -88,57 +83,96 @@ function App() {
       return;
     }
 
-    // Only runs if all validations pass
+    setIsSignedUp(true);
 
-
-    showDetails();
+    
   }
 
+  
+  function validatePassword(password) {
+  return {
+    length: password.length >= 8,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[^A-Za-z0-9]/.test(password),
+  };
+}
+  
   function checkPasswordStrength(password) {
-    let score = 0;
+  
 
     if(password.length === 0) {
       return '';
     }
 
-    if(password.toLowerCase() === name.trim().toLowerCase()) {
-      return 'Weak';
-    }
+    if (name.trim() && password.toLowerCase().includes(name.trim().toLowerCase())) {
+  return 'Weak';
+}
 
-    if (password.length >= 8) score++;
-    if (/[A-Z]/.test(password)) score++;
-    if (/[a-z]/.test(password)) score++;
-    if (/[0-9]/.test(password)) score++;
-    if (/[^A-Za-z0-9]/.test(password)) score++;
+    const rules = validatePassword(password);
+    const score = Object.values(rules).filter(Boolean).length;
 
-    switch (score) {
-      case 4:
-      case 5:
-        return 'Strong';
-      case 2:
-      case 3:
-        return 'Medium';
-      default:
-        return 'Weak';
-    }
-  
+   if (score === 5) return 'Strong';
+  if (score >= 3) return 'Medium';
+  return 'Weak';
+}
+
+if(isSignedUp){
+  return(
+  <div className="success-page">
+      <img
+        src="/agro-yatra-logo.png"
+        alt="Agro Yatra logo"
+        className="success-logo"
+      />
+
+      <h1>Welcome to Agro Yatra!</h1>
+      <p>Your countryside journey starts here.</p>
+
+      <p>Thank you for joining us, {name}.</p>
+
+      <button onClick={() => setIsSignedUp(false)}>
+        Back to signup
+      </button>
+    </div>
+  );
 }
   return (
     
   <div className="signup-page">
-    <div className="signup-layout">
+
+    <div className="signup-overlay">
 
       <section className="signup-intro">
-        <h1>Welcome to AGRO YATRA!</h1>
-        <p>Agro-yatra is a platform that lets you find agro tourism spots near you.</p>
-        <h2>Explore Rural India</h2>
+  
+      <img 
+      src = "/agro-yatra-logo-dark.png"
+      alt="Agro Yatra logo" 
+      className="intro-logo" />
+
+        <h2>
+  Escape the city.
+  <span>Find your farm.</span>
+</h2>
+         <p>
+          Farm stays, fresh food and slow days
+          across rural India.
+        </p>
+
       </section>
 
-      <section className="signup-card">
-        <p className="eyebrow">Your farm journey starts here</p>
-        <h2>Create your account</h2>
-        <p> join agro yatra and discover expeiences beyond the city!</p>
-    <form onSubmit={handleSubmit}>
+<section className="signup-card">
+      
+    <img 
+    src = "/agro-yatra-logo.png"
+    alt="Agro Yatra logo"
+    className="signup-logo"
+    />
+    <h2>Create your account</h2>
+    <p>Your next countryside trip starts here.</p>
+
+    <form onSubmit={handleSubmit} noValidate>
 
       
       <div className="form-group">
@@ -200,7 +234,7 @@ function App() {
       
     }}
     />
-
+  
     
     
     <button 
@@ -238,10 +272,9 @@ function App() {
     {errors.address && <p className="error-message">{errors.address}</p>}
     </div>
     
-    <div className="account-type-group">
-    <label className="account-option">
-    <input
-    id = "accountTypeCustomer"
+    <div className="account-type-selector">
+    <label className={accountType === "Customer" ? "selected" : ""}>
+      <input
     type = "radio"
     name = "accountType"
     value = "Customer"
@@ -251,12 +284,15 @@ function App() {
     }
 
     />
-    <span>I'm a Customer</span>
-  </label>
+   Customer
 
-     <label className="account-option">
+    </label>
+  
+    
+
+
+    <label className={accountType === "Farm Partner" ? "selected" : ""}>
     <input
-    id = "accountTypeFarmPartner"
     type = "radio"
     name = "accountType"
     value = "Farm Partner"
@@ -264,7 +300,7 @@ function App() {
     onChange={(e) => {setAccountType(e.target.value);
       setErrors(prev => ({ ...prev, accountType: '' }))}
     } />
-    <span>I'm a Farm Partner</span>
+  Farm Partner
   </label>
     </div>
 
@@ -272,33 +308,11 @@ function App() {
 
     <button type="submit">Submit</button>
     </form>
-
-    
   
-      
-      
-      
-      {greeting && <p>{greeting}</p>
-      }
-
-      
-      
-      
-      {details && (
-        <div>
-          <p>Name: {details.name}</p>
-          <p>Email: {details.email}</p>
-          <p>Phone: {details.phone}</p>
-          <p>Address: {details.address}</p>
-          <p>Account Type: {details.accountType}</p>
-        </div>
-      )}
-      </section>
-
+</section>
     </div>
   </div>
 
-   
   )
 
 }
